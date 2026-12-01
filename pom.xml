@@ -57,7 +57,7 @@
   </scm>
 
   <properties>
-    <sisuVersion>1.1.1</sisuVersion>
+    <sisuVersion>1.1.2</sisuVersion>
     <!-- run the ITs in parallel -->
     <invoker.parallelThreads>1C</invoker.parallelThreads>
     <!-- enforcer-api version the rules compile against, also used by the ITs and the site;
