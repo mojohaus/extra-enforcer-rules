@@ -142,6 +142,17 @@
       <version>3.4.0</version>
     </dependency>
 
+    <dependency>
+      <groupId>org.codehaus.plexus</groupId>
+      <artifactId>plexus-utils</artifactId>
+      <version>4.3.0</version>
+    </dependency>
+    <dependency>
+      <groupId>org.codehaus.plexus</groupId>
+      <artifactId>plexus-xml</artifactId>
+      <version>3.1.2</version>
+    </dependency>
+
     <!-- other commons -->
     <dependency>
       <groupId>commons-codec</groupId>
