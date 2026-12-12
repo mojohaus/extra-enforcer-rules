@@ -24,6 +24,7 @@ import javax.tools.ToolProvider;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
@@ -144,7 +145,7 @@ class EnforceBytecodeVersionDirectoryTest {
 
         Path src = tempDir.resolve("src-" + release).resolve(sourcePath);
         Files.createDirectories(src.getParent());
-        Files.write(src, source.getBytes("UTF-8"));
+        Files.write(src, source.getBytes(StandardCharsets.UTF_8));
         Path out = Files.createDirectories(tempDir.resolve("classes-" + release));
 
         int result = compiler.run(null, null, null, "--release", release, "-d", out.toString(), src.toString());
