@@ -3,6 +3,7 @@ package org.codehaus.mojo.extraenforcer.dependencies;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
+import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.net.Socket;
 import java.net.SocketTimeoutException;
@@ -299,7 +300,7 @@ class EarModuleClasspathTest {
 
     @Test
     void doesNotFetchTheDtdNorExternalEntities() throws Exception {
-        try (ServerSocket server = new ServerSocket(0, 1, java.net.InetAddress.getLoopbackAddress())) {
+        try (ServerSocket server = new ServerSocket(0, 1, InetAddress.getLoopbackAddress())) {
             server.setSoTimeout(500);
             String url = "http://127.0.0.1:" + server.getLocalPort();
             add(
