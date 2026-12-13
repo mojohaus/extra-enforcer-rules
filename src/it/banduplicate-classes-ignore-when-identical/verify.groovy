@@ -3,4 +3,7 @@ assert file.exists()
 
 String text = file.getText("utf-8")
 
+assert text.contains('[INFO] Rule 0: org.codehaus.mojo.extraenforcer.dependencies.BanDuplicateClasses passed')
+assert ! text.contains('Duplicate class found')
+
 return true
