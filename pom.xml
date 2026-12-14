@@ -8,7 +8,7 @@
   </parent>
 
   <artifactId>extra-enforcer-rules</artifactId>
-  <version>1.14.1-SNAPSHOT</version>
+  <version>1.14.0</version>
 
   <name>Extra Enforcer Rules</name>
 
@@ -52,7 +52,7 @@
   <scm>
     <connection>scm:git:https://github.com/mojohaus/extra-enforcer-rules.git</connection>
     <developerConnection>scm:git:ssh://git@github.com/mojohaus/extra-enforcer-rules.git</developerConnection>
-    <tag>HEAD</tag>
+    <tag>1.14.0</tag>
     <url>https://github.com/mojohaus/extra-enforcer-rules/tree/master</url>
   </scm>
 
@@ -69,7 +69,7 @@
          enforceBytecodeVersion rule with the same name, and which of the two rules Maven picks depends on
          the component order (apache/maven#14162), so keep the last release without it -->
     <enforcerPluginVersionForBytecodeVersion>3.6.2</enforcerPluginVersionForBytecodeVersion>
-    <project.build.outputTimestamp>2026-12-13T23:05:48Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-14T09:07:24Z</project.build.outputTimestamp>
     <mavenVersion>3.9.16</mavenVersion>
     <resolverVersion>1.9.27</resolverVersion>
     <minimalMavenBuildVersion>3.9.0</minimalMavenBuildVersion>
