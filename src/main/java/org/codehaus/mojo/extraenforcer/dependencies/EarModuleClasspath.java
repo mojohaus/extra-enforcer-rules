@@ -44,7 +44,7 @@ import org.xml.sax.helpers.DefaultHandler;
  *
  * <p>The rule reads the built EAR, so bind it to the {@code package} phase or later.
  *
- * @since 1.12.2
+ * @since 1.14.0
  */
 @Named("earModuleClasspath")
 public class EarModuleClasspath extends AbstractEnforcerRule {
