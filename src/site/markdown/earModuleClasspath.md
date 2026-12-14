@@ -4,7 +4,7 @@ This rule checks that every `Class-Path` entry in the manifests of the modules o
 directory in that EAR. A module that refers to a library the EAR does not contain fails at class loading time on the
 application server, not at build time, so the rule moves the error into the build.
 
-The rule is available since 1.12.2.
+The rule is available since 1.14.0.
 
 ## What the rule checks
 
