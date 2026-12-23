@@ -123,6 +123,10 @@ public class BanDuplicateClasses extends AbstractResolveDependencies {
             }
         }
 
+        // Only the bytecode comparison needs a hash, and computing it reads the whole class
+        Set<String> classesToHash =
+                ignoreWhenIdentical ? findNamesSeenTwice(artifacts, ignorableDependencies) : Collections.emptySet();
+
         Map<String, ClassesWithSameName> classesSeen = new HashMap<>();
         Set<String> duplicateClassNames = new HashSet<>();
         for (Artifact o : artifacts) {
@@ -140,6 +144,7 @@ public class BanDuplicateClasses extends AbstractResolveDependencies {
                                 () -> Files.newInputStream(file.toPath().resolve(name)),
                                 classesSeen,
                                 duplicateClassNames,
+                                classesToHash,
                                 ignorableDependencies);
                     }
                 } catch (IOException e) {
@@ -159,6 +164,7 @@ public class BanDuplicateClasses extends AbstractResolveDependencies {
                                     () -> jar.getInputStream(entry),
                                     classesSeen,
                                     duplicateClassNames,
+                                    classesToHash,
                                     ignorableDependencies);
                         }
                     }
@@ -200,12 +206,49 @@ public class BanDuplicateClasses extends AbstractResolveDependencies {
         }
     }
 
+    /**
+     * Lists the class names only, so that the classes that need a hash are known before their JAR is read.
+     */
+    private Set<String> findNamesSeenTwice(Set<Artifact> artifacts, Collection<IgnorableDependency> ignores)
+            throws EnforcerRuleError {
+        Set<String> seen = new HashSet<>();
+        Set<String> seenTwice = new HashSet<>();
+        for (Artifact artifact : artifacts) {
+            File file = artifact.getFile();
+            if (file == null || !file.exists()) {
+                continue;
+            }
+            List<String> names = new ArrayList<>();
+            try {
+                if (file.isDirectory()) {
+                    names.addAll(FileUtils.getFileNames(file, null, null, false));
+                } else if (isJarFile(artifact)) {
+                    try (JarFile jar = new JarFile(file)) {
+                        jar.stream().map(JarEntry::getName).forEach(names::add);
+                    }
+                }
+            } catch (IOException e) {
+                throw new EnforcerRuleError(
+                        "Unable to process dependency " + artifact + " due to " + e.getLocalizedMessage(), e);
+            }
+            for (String name : names) {
+                if (name.endsWith(".class")
+                        && ignores.stream().noneMatch(i -> i.matchesArtifact(artifact) && i.matches(name))
+                        && !seen.add(name)) {
+                    seenTwice.add(name);
+                }
+            }
+        }
+        return seenTwice;
+    }
+
     private void checkAndAddName(
             Artifact artifact,
             String pathToClassFile,
             InputStreamSupplier inputStreamSupplier,
             Map<String, ClassesWithSameName> classesSeen,
             Set<String> duplicateClasses,
+            Set<String> classesToHash,
             Collection<IgnorableDependency> ignores)
             throws EnforcerRuleException, IOException {
         if (!pathToClassFile.endsWith(".class")) {
@@ -224,8 +267,7 @@ public class BanDuplicateClasses extends AbstractResolveDependencies {
         ClassesWithSameName classesWithSameName = classesSeen.get(pathToClassFile);
         boolean isFirstTimeSeeingThisClass = classesWithSameName == null;
 
-        // Only the bytecode comparison needs the hash, and computing it reads the whole class
-        ClassFile classFile = ignoreWhenIdentical
+        ClassFile classFile = classesToHash.contains(pathToClassFile)
                 ? new ClassFile(pathToClassFile, artifact, inputStreamSupplier)
                 : new ClassFile(pathToClassFile, artifact);
 
