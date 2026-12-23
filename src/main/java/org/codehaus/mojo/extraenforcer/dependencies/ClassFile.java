@@ -64,6 +64,15 @@ public class ClassFile {
         this.hash = computeHash(inputStreamSupplier);
     }
 
+    /**
+     * Creates an instance without a hash, for callers that only compare class names.
+     */
+    ClassFile(String classFilePath, Artifact artifactThisClassWasFoundIn) {
+        this.classFilePath = classFilePath;
+        this.artifactThisClassWasFoundIn = artifactThisClassWasFoundIn;
+        this.hash = null;
+    }
+
     private String computeHash(InputStreamSupplier inputStreamSupplier) throws IOException {
         try (InputStream inputStream = inputStreamSupplier.get()) {
             return DigestUtils.sha256Hex(inputStream);
@@ -86,7 +95,7 @@ public class ClassFile {
 
     /**
      * @return a hash or checksum of the binary file. If two files have the same hash
-     * then they are the same binary file.
+     * then they are the same binary file. {@code null} if this instance was created without a hash.
      */
     public String getHash() {
         return hash;

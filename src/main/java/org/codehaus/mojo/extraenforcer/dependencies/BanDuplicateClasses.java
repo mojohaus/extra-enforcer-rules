@@ -224,7 +224,10 @@ public class BanDuplicateClasses extends AbstractResolveDependencies {
         ClassesWithSameName classesWithSameName = classesSeen.get(pathToClassFile);
         boolean isFirstTimeSeeingThisClass = classesWithSameName == null;
 
-        ClassFile classFile = new ClassFile(pathToClassFile, artifact, inputStreamSupplier);
+        // Only the bytecode comparison needs the hash, and computing it reads the whole class
+        ClassFile classFile = ignoreWhenIdentical
+                ? new ClassFile(pathToClassFile, artifact, inputStreamSupplier)
+                : new ClassFile(pathToClassFile, artifact);
 
         if (isFirstTimeSeeingThisClass) {
             classesSeen.put(pathToClassFile, new ClassesWithSameName(getLog(), classFile));
