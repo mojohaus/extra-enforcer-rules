@@ -36,9 +36,6 @@ These extra rules are available for use with Apache's Maven Enforcer Plugin:
 
 * [requireContributorRoles](./requireContributorRoles.html) - verifies that certain roles are represented by at least one contributor.
 
-* [enforceBytecodeVersion](./enforceBytecodeVersion.html) - verifies that there are no classes in dependencies having bytecode versions higher than specified.
-  **Deprecated**, use the [rule of the Maven Enforcer Plugin](https://maven.apache.org/enforcer/enforcer-rules/enforceBytecodeVersion.html) instead.
-
 * [banCircularDependencies](./banCircularDependencies.html) - verifies that there are no circular dependencies in the project.
 
 * [requireEncoding](./requireEncoding.html) - verifies that source files have a required encoding.
@@ -48,6 +45,9 @@ These extra rules are available for use with Apache's Maven Enforcer Plugin:
 * [requireManagedDeps](./requireManagedDeps.html) - verifies that dependencies are managed.
 
 * [earModuleClasspath](./earModuleClasspath.html) - verifies that the Class-Path manifest entries of the modules in an EAR resolve to files in the EAR.
+
+The `enforceBytecodeVersion` rule was removed in 1.15.0 because the Maven Enforcer Plugin has its own; see
+[how to migrate](./enforceBytecodeVersion.html).
 
 ## Usage
 
