@@ -3,6 +3,7 @@ assert file.exists()
 
 String text = file.getText("utf-8")
 
-assert text.contains('[DEBUG] Analyzing artifact dumy:dumy-local-repo:pom:1.0:compile')
+assert text.contains('[INFO] Rule 0: org.codehaus.mojo.extraenforcer.dependencies.BanDuplicateClasses passed')
+assert text =~ /\[DEBUG\] Searching for duplicate classes in .*dumy-local-repo-1\.0\.pom/
 
 return true

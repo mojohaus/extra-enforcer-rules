@@ -39,7 +39,7 @@ assert !mediatedLog.contains('[ERROR] Duplicate classes found:') : 'The duplicat
 // MNG-8041: legacy dependency:build-classpath omits this API, so it cannot be the oracle.
 // Check each invocation for the duplicate in the required transitive dependency instead.
 def appBuilds = log.split(/(?m)^\[INFO\] Building app 1\.0-SNAPSHOT[ \t]*$/).drop(1)
-assert appBuilds.size() == 15 : 'Expected fifteen app rule invocations'
+assert appBuilds.size() == 16 : 'Expected sixteen app rule invocations'
 [4: 'runtime-provided', 5: 'runtime-test', 14: 'compile-test'].each { index, scenario ->
     String build = appBuilds[index]
     assert build.contains('[ERROR] Duplicate classes found:') : 'Missing duplicate failure for ' + scenario
@@ -49,4 +49,11 @@ assert appBuilds.size() == 15 : 'Expected fifteen app rule invocations'
     assert !build.contains('[ERROR]     test.resolution-scope:api:jar:1.0-SNAPSHOT:provided') : 'The provided dependency must not be scanned for ' + scenario
     assert !build.contains('[ERROR]     test.resolution-scope:api:jar:1.0-SNAPSHOT:test') : 'The test dependency must not be scanned for ' + scenario
 }
+
+// Direct-only scanning still scans the direct dependencies.
+assert appBuilds[8] =~ /Searching for duplicate classes in .*container-1\.0-SNAPSHOT\.jar/ : 'The direct dependency must be scanned'
+assert !(appBuilds[8] =~ /Searching for duplicate classes in .*api-1\.0-SNAPSHOT\.jar/) : 'The transitive dependency must not be scanned'
+
+assert appBuilds[15].contains('[ERROR] Duplicate classes found:') : 'Missing duplicate failure on the test classpath'
+assert appBuilds[15].contains('[ERROR]     test.resolution-scope:api:jar:1.0-SNAPSHOT:test') : 'The direct test dependency must be scanned'
 return true

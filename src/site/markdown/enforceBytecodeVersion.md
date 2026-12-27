@@ -19,90 +19,36 @@ under the License.
 
 # Enforce Bytecode Version
 
-**Deprecated:** the Maven Enforcer Plugin ships its own
+This rule was removed in Extra Enforcer Rules 1.15.0. The Maven Enforcer Plugin has its own
 [enforceBytecodeVersion](https://maven.apache.org/enforcer/enforcer-rules/enforceBytecodeVersion.html) rule since
-version 3.6.3, with fixes in 3.7.0. Use that rule instead: with maven-enforcer-plugin 3.7.0 or later, remove the
-`extra-enforcer-rules` dependency if it is only declared for this rule. The built-in rule has no `resolutionScope`
-parameter; use `scopes` or `ignoredScopes` to select the dependencies to check instead. This rule logs a warning on
-every run and will be removed in a future release.
+version 3.6.3.
 
-This rule checks the dependencies transitively and fails if any class of any dependency is having its bytecode version higher than the one specified.
+To migrate, use maven-enforcer-plugin 3.8.0 or later. Version 3.7.0 fixes `excludes`, and version 3.8.0 also checks the
+classes directories of other modules in the reactor, such as `target/classes`. With a version before 3.6.3, a build that
+configures `enforceBytecodeVersion` fails because the rule does not exist.
 
-Dependencies packaged as a `.jar` file are checked class by class. A dependency that resolves to a directory, such as `target/classes` of another module in the same reactor build, is checked the same way for the `.class` files below it. Such a directory only holds classes once the module has been compiled, so in a reactor the rule must run after the `compile` phase. When the classes are not there yet, nothing is checked for that dependency.
+A configuration with only `maxJdkVersion`, such as `8` or `17`, works unchanged. Check these parameters, which the
+built-in rule handles differently:
 
-The following parameters are supported by this rule:
+* **maxJdkVersion** - versions from 10 on have no `1.` prefix: use `11` instead of `1.11`.
 
-* **maxJdkVersion** - the maximum target jdk version (e.g. 8, 11, 17, 21...)
+* **includes** - only makes exceptions to `excludes`; on its own it does not limit the check to the listed artifacts. To
+  check only some artifacts, exclude `*` and include those.
 
-* **maxJavaMajorVersionNumber** - an integer indicating the maximum bytecode major version number (cannot be specified if maxJdkVersion is present)
+* **includes**, **excludes** - the pattern is `groupId:artifactId:version:type`, not `groupId:artifactId:type:version`, and
+  a segment cannot be empty: use `*` instead.
 
-* **maxJavaMinorVersionNumber** - an integer indicating the maximum bytecode minor version number (cannot be specified if maxJdkVersion is present)
+* **resolutionScope** - does not exist. Instead of `runtime`, set `ignoredScopes` to `test` and `provided`. This also
+  replaces `compile`, but transitive runtime dependencies are then checked too. Do not use `scopes` for this: a `test`
+  dependency can then hide the version of the same artifact that is used at run time.
 
-* **includes**, **excludes** - optional lists of artifact patterns to include or exclude ([groupId]:[artifactId]:[type]:[version] with wildcards and optional segments)
+* **ignoredScopes**, **ignoreOptionals** - apply to the direct dependencies of the project, before transitive dependencies
+  are resolved. Version 3.8.0 ignores both when `searchTransitive` is `false`.
 
-* **message** - an optional message to use instead of the default one when a class with a too high bytecode version is found.
+* **processOncePerSession** - new, and `true` by default: an artifact is checked once per build, so only the first module
+  that uses it reports a problem.
 
-* **ignoreClasses** - a list of classes to ignore bytecode version problems. Wildcards can be specified using the * character.
-
-* **resolutionScope** - optional classpath to resolve: `compile`,
-  `runtime`, or `test`.
-  Selects direct dependencies before collection and filters the mediated artifacts for that classpath.
-  The `scopes` and `ignoredScopes` filters only apply to the mediated artifacts to scan.
-  When `resolutionScope` is omitted, all direct dependencies participate in collection and no classpath filter is applied.
-
-* **scopes** - a list of scopes (e.g. test, provided) to include when scanning artifacts
-
-* **ignoredScopes** - a list of scopes (e.g. test, provided) to ignore when scanning artifacts
-
-* **ignoreOptionals** - a boolean, if `true` all dependencies which have `<optional>true</optional>` are ignored.
-
-* **searchTransitive** - a boolean, specify if transitive dependencies should be searched (default) or only look at direct dependencies.
-
-* **strict** - a boolean, if `true` process module-info and Multi-Release JAR classes. Otherwise classes below a `META-INF/versions/N/` directory that is not at the root of the JAR, such as `org/example/META-INF/versions/9/`, are skipped, because a JVM can never load them.
-
-Note
-Sample Plugin Configuration:
-
-```xml
-<project>
-  [...]
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.apache.maven.plugins</groupId>
-        <artifactId>maven-enforcer-plugin</artifactId>
-        <version><!-- latest release --></version> <!-- find the latest version at https://maven.apache.org/plugins/maven-enforcer-plugin/ -->
-        <executions>
-          <execution>
-            <id>enforce-bytecode-version</id>
-            <goals>
-              <goal>enforce</goal>
-            </goals>
-            <configuration>
-              <rules>
-                <enforceBytecodeVersion>
-                  <maxJdkVersion>1.7</maxJdkVersion>
-                  <excludes>
-                    <exclude>org.mindrot:jbcrypt</exclude>
-                  </excludes>
-                </enforceBytecodeVersion>
-              </rules>
-              <fail>true</fail>
-            </configuration>
-          </execution>
-        </executions>
-        <dependencies>
-          <dependency>
-            <groupId>org.codehaus.mojo</groupId>
-            <artifactId>extra-enforcer-rules</artifactId>
-          </dependency>
-        </dependencies>
-      </plugin>
-    </plugins>
-  </build>
-  [...]
-</project>
-```
+If you use none of the [other rules](./index.html), remove the `extra-enforcer-rules` dependency from the plugin.
 
 Trademarks
 ----------

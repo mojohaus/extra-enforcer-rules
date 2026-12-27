@@ -24,7 +24,7 @@
     <plugins>
       <plugin>
         <artifactId>maven-enforcer-plugin</artifactId>
-        <version>@enforcerPluginVersionForBytecodeVersion@</version>
+        <version>@enforcerPluginVersion@</version>
         <dependencies>
           <dependency>
             <groupId>@project.groupId@</groupId>
@@ -34,9 +34,7 @@
         </dependencies>
         <configuration>
           <rules>
-            <enforceBytecodeVersion>
-              <maxJdkVersion>1.8</maxJdkVersion>
-            </enforceBytecodeVersion>
+            <banDuplicateClasses/>
           </rules>
         </configuration>
       </plugin>

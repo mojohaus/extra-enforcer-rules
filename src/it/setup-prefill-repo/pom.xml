@@ -15,7 +15,6 @@
       <scope>test</scope>
     </dependency>
     <dependency>
-      <!-- it is needed to be resolved for enforce-bytecode-version-with-corrupted-jar -->
       <groupId>org.hibernate</groupId>
       <artifactId>hibernate-annotations</artifactId>
       <version>3.4.0.GA</version>

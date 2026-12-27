@@ -6,9 +6,8 @@
 
 Extra rules for the [Maven Enforcer Plugin](https://maven.apache.org/enforcer/maven-enforcer-plugin/)
 that are not part of its [standard rules](https://maven.apache.org/enforcer/enforcer-rules/index.html):
-banning duplicate classes and circular dependencies, limiting the bytecode version of dependencies,
-requiring developer and contributor roles, a project URL, a source encoding or managed dependency
-versions, and checking that a property differs from the one in another project.
+banning duplicate classes and circular dependencies, requiring developer and contributor roles, a
+project URL, a source encoding or managed dependency versions, and checking that a property differs from the one in another project.
 
 The rules are not a Maven plugin. Add the artifact as a dependency of `maven-enforcer-plugin`, as
 described on the [usage page](https://www.mojohaus.org/extra-enforcer-rules/usage.html). Building

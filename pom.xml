@@ -65,10 +65,6 @@
     <maven-enforcer-plugin.version>3.7.0</maven-enforcer-plugin.version>
     <!-- we need dot less properties for .vm -->
     <enforcerPluginVersion>${maven-enforcer-plugin.version}</enforcerPluginVersion>
-    <!-- maven-enforcer-plugin for the enforceBytecodeVersion ITs: since 3.6.3 the plugin has its own
-         enforceBytecodeVersion rule with the same name, and which of the two rules Maven picks depends on
-         the component order (apache/maven#14162), so keep the last release without it -->
-    <enforcerPluginVersionForBytecodeVersion>3.6.2</enforcerPluginVersionForBytecodeVersion>
     <project.build.outputTimestamp>2026-12-14T09:07:40Z</project.build.outputTimestamp>
     <mavenVersion>3.9.16</mavenVersion>
     <resolverVersion>1.9.27</resolverVersion>
@@ -133,13 +129,6 @@
       <artifactId>javax.inject</artifactId>
       <version>1</version>
       <scope>provided</scope>
-    </dependency>
-
-    <!-- Maven shared -->
-    <dependency>
-      <groupId>org.apache.maven.shared</groupId>
-      <artifactId>maven-common-artifact-filters</artifactId>
-      <version>3.4.0</version>
     </dependency>
 
     <dependency>
@@ -284,7 +273,6 @@
               </properties>
               <filterProperties>
                 <enforcerPluginVersion>${maven-enforcer-plugin.version}</enforcerPluginVersion>
-                <enforcerPluginVersionForBytecodeVersion>${enforcerPluginVersionForBytecodeVersion}</enforcerPluginVersionForBytecodeVersion>
               </filterProperties>
               <goals>
                 <goal>enforcer:enforce</goal>
