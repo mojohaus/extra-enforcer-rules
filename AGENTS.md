@@ -1,8 +1,5 @@
 # Agent guide for extra-enforcer-rules
 
-This file is for automated agents and human contributors working on this repository. It records
-what the code and the POMs do not make obvious.
-
 ## Layout
 
 - One jar module with Maven Enforcer rules in `org.codehaus.mojo.extraenforcer`: `dependencies`
@@ -19,10 +16,7 @@ what the code and the POMs do not make obvious.
 ## Build gates
 
 - Main code must use the Java 8 API: mojo-parent sets `maven.compiler.release` to 8.
-- Spotless runs on JDK 17 and later only. It applies the formatting in `process-sources` on a local
-  build and checks it when the `CI` environment variable is set. It formats Java with
-  palantir-java-format and also reformats Markdown, so run `mvn spotless:apply` after editing the
-  README or this file.
+- On JDK 17+, `process-sources` formats Java (palantir-java-format) and Markdown locally and checks them when `CI` is set. Run `mvn spotless:apply` after Markdown edits.
 - The rules compile against the Maven 3.9.x release in `mavenVersion`; building the project needs
   the Maven version in `minimalMavenBuildVersion`. There is no `<prerequisites>` element, because
   the artifact is not a plugin.
@@ -30,6 +24,9 @@ what the code and the POMs do not make obvious.
   Branches in this repository build under the push event.
 
 ## Unit tests
+
+For rule changes, include one project the rule should reject and one it should accept. Assert the
+reported violation on the rejected project.
 
 - Unit tests use JUnit 5 and Mockito. The rules are tested directly, with `ArtifactBuilder` and
   `ClassFileHelper` in `dependencies` for building artifacts and class files, and the files in
@@ -49,8 +46,7 @@ what the code and the POMs do not make obvious.
   ```shell
   mvn -B -P run-its verify -Dinvoker.test=require-encoding-utf8,require-project-url-present
   ```
-- They run in parallel, one per CPU core (`invoker.parallelThreads` 1C), so a test must not depend
-  on another test's output.
+- Keep fixtures independent. Invoker runs one test per core (`invoker.parallelThreads` 1C).
 - The forked builds get `JAVA_TOOL_OPTIONS=-XX:TieredStopAtLevel=1 -XX:+UseSerialGC`, so every JVM
   prints a `Picked up JAVA_TOOL_OPTIONS` line on stderr.
 - Write `verify.groovy` as `assert` statements. Invoker fails a script whose last expression is
@@ -69,25 +65,21 @@ what the code and the POMs do not make obvious.
 
 ## Documentation updates
 
-A change that users or contributors can notice ships with the documentation it affects, in the
-same pull request. A refactor with no visible effect needs none.
+Update affected docs in the same PR for user or contributor changes. Internal refactors need no docs.
 
 - A new rule or parameter, or a changed default: its page in `src/site/markdown` (one
   `<ruleName>.md` per rule), and the rule list in `src/site/markdown/index.md`. The Javadoc of a
   rule is not published, so the page is the user guide.
-- A page added, removed or renamed: the menu in `src/site/site.xml`. Never rename a published page;
-  its URL is linked from elsewhere.
+- Update the menu in `src/site/site.xml` when pages change. Preserve published URLs.
 - The site pages are plain Markdown, not Velocity templates. The first plugin declaration
   on `usage.md` writes the versions as `<version><!-- latest release --></version>`, and the
   other examples leave the version out, so they never go stale.
-- The Maven or Java requirement, or how to build and release: `README.md`.
-- A new convention, build gate or test fixture: this file.
+- Keep requirements, build and release steps in `README.md`.
+- Record new conventions, gates and fixtures here.
 
 Check the result with `mvn site` and open `target/site/index.html`.
 
 ## Pull requests
 
-- Pull requests are squash- or rebase-merged; merge commits are disabled. Release Drafter builds
-  the release notes from the titles and labels, so the title should describe the change for a
-  user.
+- Squash or rebase only. Release Drafter uses PR titles and labels, so describe the change for users.
 
