@@ -35,9 +35,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
 
 class ClassesWithSameNameTest {
-    /** logging thresholds are: DEBUG=0, INFO=1, WARNING=2, ERROR=3, FATAL ERROR=4, DISABLED=5 */
-    private static final int LOGGING_THRESHOLD = 5;
-
     private static final String PATH_TO_CLASS_FILE =
             ClassesWithSameNameTest.class.getName().replace('.', '/') + ".class";
 
